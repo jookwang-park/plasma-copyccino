@@ -4,7 +4,7 @@ Copy a project folder in KDE Dolphin and leave out `node_modules`, `.git` and bu
 
 ## Install
 
-[Download copyccino.pyz](https://github.com/jookwang-park/plasma-copyccino/releases/latest/download/copyccino.pyz). Open a terminal in the download folder and run one command.
+[Download copyccino.pyz](https://github.com/jookwang-park/plasma-copyccino/releases/download/v0.0.1/copyccino.pyz). Open a terminal in the download folder and run one command.
 
 ```sh
 python3 copyccino.pyz
