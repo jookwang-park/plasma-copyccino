@@ -1,0 +1,19 @@
+[Desktop Entry]
+Name=Copyccino
+Type=Service
+MimeType=inode/directory;
+X-KDE-Protocol=file
+X-KDE-RequiredNumberOfUrls=1
+X-KDE-Priority=TopLevel
+X-KDE-Submenu=Copyccino
+Actions=copyccinoPaste;copyccinoSettings;
+
+[Desktop Action copyccinoPaste]
+Name=Paste with Exclusions
+Icon=edit-paste
+Exec=@COMMAND@ paste %f
+
+[Desktop Action copyccinoSettings]
+Name=Configure Exclusions…
+Icon=configure
+Exec=@COMMAND@ settings %f
