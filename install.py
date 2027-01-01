@@ -35,7 +35,9 @@ def build():
 
     content = BytesIO()
     with zipfile.ZipFile(content, "w") as archive:
-        for name in ("install.py", "copyccino.py", "copying.py", "copyccino.desktop.in"):
+        for name in (
+            "install.py", "copyccino.py", "copying.py", "gitignore.py", "copyccino.desktop.in"
+        ):
             entry = "__main__.py" if name == "install.py" else name
             archive.writestr(
                 zipfile.ZipInfo(entry), (SOURCE / name).read_bytes(),

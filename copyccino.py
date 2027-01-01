@@ -8,8 +8,8 @@ from time import monotonic
 from PySide6.QtCore import QEvent, QSettings, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
-    QApplication, QDialog, QDialogButtonBox, QHBoxLayout, QLabel,
-    QMessageBox, QPlainTextEdit, QProgressBar, QVBoxLayout,
+    QApplication, QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel,
+    QMessageBox, QPlainTextEdit, QProgressBar, QRadioButton, QVBoxLayout,
 )
 
 from copying import Exclusions, copy_items
@@ -21,13 +21,15 @@ def settings():
     )
 
 
-def read_lists():
+def read_settings():
     config = settings()
     folders = config.value("folders", "\n".join(sorted(Exclusions().folders)), type=str)
     files = config.value("files", "", type=str)
+    gitignore = config.value("gitignore", False, type=bool)
+    keep_lists = config.value("gitignoreKeepsLists", False, type=bool)
     if config.status() != QSettings.Status.NoError:
         raise OSError(f"Could not read your exclusions.\n{config.fileName()}")
-    return folders, files
+    return folders, files, gitignore, keep_lists
 
 
 def show_error(parent, message):
@@ -58,7 +60,7 @@ class SettingsDialog(QDialog):
         layout.addSpacing(6)
         columns = QHBoxLayout()
         layout.addLayout(columns)
-        folders, files = read_lists()
+        folders, files, gitignore, keep_lists = read_settings()
         self.folders = QPlainTextEdit(folders)
         self.files = QPlainTextEdit(files)
         for title, editor, example in [
@@ -74,6 +76,20 @@ class SettingsDialog(QDialog):
             editor.setTabChangesFocus(True)
             column.addWidget(editor)
             columns.addLayout(column)
+        row = QHBoxLayout()
+        layout.addLayout(row)
+        self.gitignore = QCheckBox("Use a &project's .gitignore:")
+        self.replace_lists = QRadioButton("&Replace lists")
+        self.replace_lists.setToolTip("A .git folder is still skipped when it is in your folder list.")
+        self.keep_lists = QRadioButton("In &addition to lists")
+        for button in (self.gitignore, self.replace_lists, self.keep_lists):
+            row.addWidget(button)
+        row.addStretch()
+        for choice in (self.replace_lists, self.keep_lists):
+            choice.setEnabled(gitignore)
+            self.gitignore.toggled.connect(choice.setEnabled)
+        self.gitignore.setChecked(gitignore)
+        (self.keep_lists if keep_lists else self.replace_lists).setChecked(True)
         buttons = QDialogButtonBox()
         buttons.addButton("Save", QDialogButtonBox.ButtonRole.AcceptRole)
         buttons.addButton("Cancel", QDialogButtonBox.ButtonRole.RejectRole)
@@ -92,6 +108,8 @@ class SettingsDialog(QDialog):
         config = settings()
         config.setValue("folders", folders)
         config.setValue("files", files)
+        config.setValue("gitignore", self.gitignore.isChecked())
+        config.setValue("gitignoreKeepsLists", self.keep_lists.isChecked())
         config.sync()
         if config.status() != QSettings.Status.NoError:
             show_error(self, f"Could not save your exclusions.\n{config.fileName()}")
@@ -174,7 +192,7 @@ class PasteDialog(QDialog):
     def start_copy(self):
         try:
             sources = clipboard_paths(QApplication.clipboard().mimeData())
-            exclusions = Exclusions.parse(*read_lists())
+            exclusions = Exclusions.parse(*read_settings())
         except (OSError, ValueError) as error:
             show_error(self, error)
             self.reject()

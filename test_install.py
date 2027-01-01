@@ -29,7 +29,7 @@ class InstallTests(unittest.TestCase):
         self.run_installer(self.source, "--build", download)
         with zipfile.ZipFile(download) as archive:
             self.assertEqual(set(archive.namelist()), {
-                "__main__.py", "copyccino.py", "copying.py", "copyccino.desktop.in"
+                "__main__.py", "copyccino.py", "copying.py", "gitignore.py", "copyccino.desktop.in"
             })
         self.run_installer(download)
         self.assertTrue(os.access(self.menu, os.X_OK))
