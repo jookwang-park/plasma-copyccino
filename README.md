@@ -30,15 +30,30 @@ Open **Copyccino → Configure Exclusions…** from a folder’s right-click men
 
 The default folder list contains `.git`, `node_modules`, `target` and `targets`. The file list starts empty. The screenshot shows two optional file exclusions.
 
-- Names match exactly, including case, at every level. Paths and wildcard patterns are unsupported.
+- Names in the lists match exactly, including case, at every level. Paths and wildcard patterns are unsupported there.
 - Adding `target` or `target/` under **Folder names** skips both `app/target/` and `app/backend/target/`. A file named `target` stays in the copy.
 - Adding `.env` under **File names** skips `.env` but keeps `.env.example`.
+
+### Use a project's .gitignore
+
+Turn on **Use a project's .gitignore** in the same window and choose how it works with your lists. It is off by default.
+
+- **Replace lists** follows only the `.gitignore` in projects that have one.
+- **In addition to lists** skips everything that matches the `.gitignore` or your lists. A `!` exception in a `.gitignore` does not bring back a name from your lists.
+
+With either choice:
+
+- Folders without a `.gitignore` use your lists.
+- `.gitignore` files never mention `.git`, so a `.git` folder is skipped only if it is in your folder list, as it is by default.
+- Patterns work as they do in Git, including `!` exceptions and `.gitignore` files in subfolders. Git does not need to be installed.
+- When you copy part of a Git repository, the `.gitignore` files in its parent folders apply too, up to the top of the repository.
+- Files that match a pattern are skipped even if they were committed to Git. Copyccino does not read `.git/info/exclude` or your global Git ignore file.
 
 ## Copy behavior
 
 - Copyccino accepts local files and folders copied with **Ctrl+C**. It rejects cut items, remote URLs and destinations inside the source folder.
 - Existing items stay intact. A second copy of `app` becomes `app (1)`.
-- Symbolic links are copied as links and use the file exclusion list.
+- Symbolic links are copied as links and are matched as files, not folders.
 - Canceling removes the file currently being written. Completed items remain. Dolphin’s **Undo** history does not include Copyccino operations.
 
 ## Update or remove
